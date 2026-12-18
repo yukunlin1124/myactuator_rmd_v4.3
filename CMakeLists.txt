@@ -97,11 +97,11 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME AND BUILD_TESTING)
   target_compile_definitions(run_tests PUBLIC NDEBUG)
   set(MYACTUATOR_RMD_TEST_LIBRARIES myactuator_rmd GTest::gmock GTest::gtest pthread)
   target_link_libraries(run_tests ${MYACTUATOR_RMD_TEST_LIBRARIES})
+  # Discovery fills the test list only at test time, so the timeout is passed here, not with set_tests_properties
   gtest_discover_tests(run_tests
     TEST_SUFFIX .noArgs
-    TEST_LIST noArgsTests
+    PROPERTIES TIMEOUT 10
   )
-  set_tests_properties(${noArgsTests} PROPERTIES TIMEOUT 10)
 
   if (SETUP_TEST_IFNAME)
     set(VCAN_IFNAME "vcan_test")
