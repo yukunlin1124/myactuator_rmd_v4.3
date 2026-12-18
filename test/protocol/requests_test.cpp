@@ -6,6 +6,7 @@
  *    Tobit Flatscher (github.com/2b-t)
 */
 
+#include <array>
 #include <chrono>
 #include <cstdint>
 
@@ -14,6 +15,7 @@
 #include "myactuator_rmd/actuator_state/acceleration_type.hpp"
 #include "myactuator_rmd/actuator_state/can_baud_rate.hpp"
 #include "myactuator_rmd/actuator_state/gains.hpp"
+#include "myactuator_rmd/driver/can_address_offset.hpp"
 #include "myactuator_rmd/protocol/requests.hpp"
 
 
@@ -148,6 +150,16 @@ namespace myactuator_rmd {
       myactuator_rmd::SetVelocityRequest const request ({0xA2, 0x00, 0x00, 0x00, 0xF0, 0xD8, 0xFF, 0xFF});
       auto const speed {request.getSpeed()};
       EXPECT_NEAR(speed, -100.0f, 0.1f);
+    }
+
+    // Golden frame from the V4.4 manual, section 3.2, p.149: the motors-off broadcast
+    // "0x280: 80 00 00 00 00 00 00 00" that shutdownAllMotors() sends
+    TEST(ShutdownAllMotorsRequestTest, matchesManualFrame) {
+      std::uint32_t const manual_can_id {0x280};
+      std::array<std::uint8_t,8> const manual_data {0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+      myactuator_rmd::ShutdownMotorRequest const request {};
+      EXPECT_EQ(CanAddressOffset::mult_motor_request, manual_can_id);
+      EXPECT_EQ(request.getData(), manual_data);
     }
 
   }
