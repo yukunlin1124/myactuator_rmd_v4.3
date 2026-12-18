@@ -6,6 +6,7 @@
  *    Tobit Flatscher (github.com/2b-t)
 */
 
+#include <array>
 #include <chrono>
 #include <cstdint>
 
@@ -14,6 +15,7 @@
 #include "myactuator_rmd/actuator_state/acceleration_type.hpp"
 #include "myactuator_rmd/actuator_state/can_baud_rate.hpp"
 #include "myactuator_rmd/actuator_state/gains.hpp"
+#include "myactuator_rmd/protocol/motion_control_request.hpp"
 #include "myactuator_rmd/protocol/requests.hpp"
 
 
@@ -148,6 +150,29 @@ namespace myactuator_rmd {
       myactuator_rmd::SetVelocityRequest const request ({0xA2, 0x00, 0x00, 0x00, 0xF0, 0xD8, 0xFF, 0xFF});
       auto const speed {request.getSpeed()};
       EXPECT_NEAR(speed, -100.0f, 0.1f);
+    }
+
+    // V4.4 manual, section 4.4, example 1 (p.156): 0x401 E6 66 82 E0 52 33 3B 55.
+    // Expected values use the manual's formula with the ranges confirmed on D1's motors
+    // (kd 0-5, t_ff +-24 Nm); the manual's MIT ranges (kd 0-50, t_ff +-max torque) do not apply.
+    TEST(SetMotionModeRequestTest, parsingManualExample) {
+      myactuator_rmd::SetMotionModeRequest const request ({0xE6, 0x66, 0x82, 0xE0, 0x52, 0x33, 0x3B, 0x55});
+      EXPECT_EQ(request.getRawPosition(), 58982);
+      EXPECT_EQ(request.getRawVelocity(), 2094);
+      EXPECT_EQ(request.getRawKp(), 82);
+      EXPECT_EQ(request.getRawKd(), 819);
+      EXPECT_EQ(request.getRawFeedforwardTorque(), 2901);
+      EXPECT_NEAR(request.getPosition(), 10.0002f, 1e-4f);
+      EXPECT_NEAR(request.getVelocity(), 1.0220f, 1e-4f);
+      EXPECT_NEAR(request.getKp(), 10.0122f, 1e-4f);
+      EXPECT_NEAR(request.getKd(), 1.0000f, 1e-4f);
+      EXPECT_NEAR(request.getFeedforwardTorque(), 10.0044f, 1e-4f);
+    }
+
+    TEST(SetMotionModeRequestTest, buildingManualExample) {
+      myactuator_rmd::SetMotionModeRequest const request {10.0002f, 1.0220f, 10.0122f, 1.0000f, 10.0044f};
+      std::array<std::uint8_t,8> const expected {0xE6, 0x66, 0x82, 0xE0, 0x52, 0x33, 0x3B, 0x55};
+      EXPECT_EQ(request.getData(), expected);
     }
 
   }

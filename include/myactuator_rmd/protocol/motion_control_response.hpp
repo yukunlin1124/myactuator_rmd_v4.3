@@ -8,12 +8,11 @@
 #define MYACTUATOR_RMD__PROTOCOL__MOTION_CONTROL_RESPONSE
 #pragma once
 
-#include <algorithm>
 #include <array>
 #include <cstdint>
-#include <cmath>
 
 #include "myactuator_rmd/protocol/message.hpp"
+#include "myactuator_rmd/protocol/motion_mode_ranges.hpp"
 
 namespace myactuator_rmd {
 
@@ -52,7 +51,7 @@ namespace myactuator_rmd {
       float getPosition() const noexcept {
         // Combine Byte 1 (High) and Byte 2 (Low)
         std::uint16_t const raw_value = (static_cast<std::uint16_t>(data_[1]) << 8) | data_[2];
-        return uintToFloat(raw_value, -12.5f, 12.5f, 16);
+        return motion_mode::reply_position.fromRaw(raw_value);
       }
 
       /**
@@ -65,7 +64,7 @@ namespace myactuator_rmd {
         // Byte 3 is the upper 8 bits
         // Byte 4 (upper 4 bits) is the lower 4 bits of value
         std::uint16_t const raw_value = (static_cast<std::uint16_t>(data_[3]) << 4) | (data_[4] >> 4);
-        return uintToFloat(raw_value, -45.0f, 45.0f, 12);
+        return motion_mode::reply_velocity.fromRaw(raw_value);
       }
 
       /**
@@ -78,17 +77,7 @@ namespace myactuator_rmd {
         // Byte 4 (lower 4 bits) is the upper 4 bits of value
         // Byte 5 is the lower 8 bits of value
         std::uint16_t const raw_value = (static_cast<std::uint16_t>(data_[4] & 0x0F) << 8) | data_[5];
-        return uintToFloat(raw_value, -1.0f, 1.0f, 12);
-      }
-
-    private:
-      /**
-       * \brief Helper to map unsigned int range back to float range
-       */
-      float uintToFloat(std::uint16_t const val, float const min, float const max, int const bits) const noexcept {
-        float const span = max - min;
-        float const max_int = static_cast<float>((1 << bits) - 1);
-        return (static_cast<float>(val) * span / max_int) + min;
+        return motion_mode::reply_normalized_torque.fromRaw(raw_value);
       }
   };
 

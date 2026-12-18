@@ -14,6 +14,7 @@
 #include "myactuator_rmd/actuator_state/motor_status_1.hpp"
 #include "myactuator_rmd/actuator_state/motor_status_2.hpp"
 #include "myactuator_rmd/actuator_state/motor_status_3.hpp"
+#include "myactuator_rmd/protocol/motion_control_response.hpp"
 #include "myactuator_rmd/protocol/responses.hpp"
 
 
@@ -198,6 +199,17 @@ namespace myactuator_rmd {
       EXPECT_NEAR(feedback.current, -1.0f, 0.1f);
       EXPECT_NEAR(feedback.shaft_speed, -500.0f, 0.1f);
       EXPECT_NEAR(feedback.shaft_angle, -45.0f, 0.1f);
+    }
+
+    // V4.4 manual, section 4.4, example 1 reply (p.158): 0x501 01 E6 66 82 EB 55 00 00.
+    // The manual prints DATA[2] as 0x65, a typo: its own text gives p = 0xE666 (58982).
+    TEST(SetMotionModeResponseTest, parsingManualExample) {
+      myactuator_rmd::SetMotionModeResponse const response {{0x01, 0xE6, 0x66, 0x82, 0xEB, 0x55, 0x00, 0x00}};
+      EXPECT_EQ(response.getEchoCanId(), 1);
+      EXPECT_NEAR(response.getPosition(), 10.0002f, 1e-4f);
+      EXPECT_NEAR(response.getVelocity(), 1.0220f, 1e-4f);
+      // t = 0xB55 (2901): 0.416 x the actuator's max torque
+      EXPECT_NEAR(response.getNormalizedTorque(), 0.4168f, 1e-4f);
     }
 
   }
