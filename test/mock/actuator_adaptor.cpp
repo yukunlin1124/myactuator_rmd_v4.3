@@ -5,6 +5,7 @@
 #include <string>
 
 #include "myactuator_rmd/can/frame.hpp"
+#include "myactuator_rmd/driver/can_address_offset.hpp"
 #include "myactuator_rmd/driver/can_driver.hpp"
 #include "myactuator_rmd/protocol/command_type.hpp"
 #include "myactuator_rmd/protocol/responses.hpp"
@@ -18,7 +19,9 @@ namespace myactuator_rmd {
       can::Frame const frame {read()};
       std::array<std::uint8_t,8> const data {frame.getData()};
       
-      if (data[0] == myactuator_rmd::CommandType::READ_SYSTEM_SOFTWARE_VERSION_DATE) {
+      if (frame.getId() == CanAddressOffset::mult_motor_request) {
+        receiveMultiMotorRequest(data);
+      } else if (data[0] == myactuator_rmd::CommandType::READ_SYSTEM_SOFTWARE_VERSION_DATE) {
         myactuator_rmd::GetVersionDateResponse const response {getVersionDate()};
         send(response, actuator_id_);
       } else {
@@ -30,6 +33,8 @@ namespace myactuator_rmd {
     ActuatorAdaptor::ActuatorAdaptor(std::string const& ifname, std::uint32_t const actuator_id)
     : CanNode{ifname}, actuator_id_{actuator_id} {
       this->addId(actuator_id_);
+      // Like a real actuator, also listen to the multi-motor broadcast
+      this->setRecvFilter({getCanReceiveId(actuator_id_), CanAddressOffset::mult_motor_request});
       return;
     }
 

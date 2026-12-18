@@ -23,5 +23,13 @@ namespace myactuator_rmd {
       EXPECT_EQ(version, 20220206);
     }
 
+    // shutdownAllMotors() puts the manual's motors-off broadcast (section 3.2, p.149) on the bus:
+    // "0x280: 80 00 00 00 00 00 00 00"
+    TEST_F(ActuatorActuatorMockTest, shutdownAllMotorsBroadcastsManualFrame) {
+      EXPECT_CALL(actuator_mock_, receiveMultiMotorRequest(
+        ::testing::ElementsAre(0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00))).Times(1);
+      actuator_.shutdownAllMotors();
+    }
+
   }
 }

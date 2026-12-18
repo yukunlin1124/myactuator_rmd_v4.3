@@ -47,6 +47,7 @@ namespace myactuator_rmd {
 
         // Register all the virtual methods of the adaptor as mock methods so we can control their behavior
         MOCK_METHOD(myactuator_rmd::GetVersionDateResponse, getVersionDate, (), (const, override));
+        MOCK_METHOD(void, receiveMultiMotorRequest, ((std::array<std::uint8_t,8> const& data)), (const, override));
     };
 
   }

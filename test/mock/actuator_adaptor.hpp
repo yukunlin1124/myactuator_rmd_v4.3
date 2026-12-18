@@ -10,6 +10,7 @@
 #define MYACTUATOR_RMD__TEST__MOCK__ACTUATOR_ADAPTOR
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <string>
 
@@ -43,6 +44,15 @@ namespace myactuator_rmd {
         */
         [[nodiscard]]
         virtual myactuator_rmd::GetVersionDateResponse getVersionDate() const = 0;
+
+        /**\fn receiveMultiMotorRequest
+         * \brief
+         *    Receive a multi-motor broadcast (CAN id 0x280) that all actuators act on and none replies to
+         *
+         * \param[in] data
+         *    The data of the received broadcast frame
+        */
+        virtual void receiveMultiMotorRequest(std::array<std::uint8_t,8> const& data) const = 0;
 
       protected:
         /**\fn ActuatorAdaptor
