@@ -39,6 +39,30 @@
 namespace myactuator_rmd {
   namespace bindings {
 
+    /**\fn declareDatasheetActuator
+     * \brief
+     *    Declare the constants of an actuator known only from its datasheet (no current, power or
+     *    torque constant)
+     *
+     * \tparam T
+     *    The class containing the actuator constants
+     * \param[in] m
+     *    Pybind11 module that the actuator constants should be declared into
+     * \param[in] class_name
+     *    Class name of the corresponding Python bindings
+    */
+    template<typename T>
+    pybind11::class_<T> declareDatasheetActuator(pybind11::module& m, std::string const& class_name) {
+      pybind11::class_<T> actuator {m, class_name.c_str()};
+      actuator
+        .def_readonly_static("reducer_ratio", &T::reducer_ratio)
+        .def_readonly_static("rated_speed", &T::rated_speed)
+        .def_readonly_static("rated_torque", &T::rated_torque)
+        .def_readonly_static("max_torque", &T::max_torque)
+        .def_readonly_static("rotor_inertia", &T::rotor_inertia);
+      return actuator;
+    }
+
     /**\fn declareActuator
      * \brief
      *    Helper function for declaring the actuator constants for a given actuator
@@ -267,6 +291,8 @@ PYBIND11_MODULE(myactuator_rmd_py, m) {
     .def_readonly_static("max_torque", &myactuator_rmd::X4_36::max_torque);
   myactuator_rmd::bindings::declareActuator<myactuator_rmd::X4_10>(m_actuator_constants,    "X4_10")
     .def_readonly_static("max_torque", &myactuator_rmd::X4_10::max_torque);
+  myactuator_rmd::bindings::declareDatasheetActuator<myactuator_rmd::X4_36L>(m_actuator_constants, "X4_36L");
+  myactuator_rmd::bindings::declareDatasheetActuator<myactuator_rmd::X4_10L>(m_actuator_constants, "X4_10L");
 //
   myactuator_rmd::bindings::declareActuator<myactuator_rmd::X4V2>(m_actuator_constants,     "X4V2");
   myactuator_rmd::bindings::declareActuator<myactuator_rmd::X4V3>(m_actuator_constants,     "X4V3");

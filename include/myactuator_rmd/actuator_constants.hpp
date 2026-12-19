@@ -126,6 +126,34 @@ namespace myactuator_rmd {
       static constexpr float rotor_inertia {300}; // in gcm2
   };
 
+  /**\class X4_10L
+   * \brief
+   *    Constants for the X4-10L actuator (D1's wrists), from its datasheet. A different motor from
+   *    the X4-10; only the values the datasheet gives.
+  */
+  class X4_10L {
+    public:
+      static constexpr float reducer_ratio {12.5};
+      static constexpr float rated_speed {238}; // in rpm
+      static constexpr float rated_torque {4}; // in Nm
+      static constexpr float max_torque {11}; // in Nm
+      static constexpr float rotor_inertia {220}; // in gcm2
+  };
+
+  /**\class X4_36L
+   * \brief
+   *    Constants for the X4-36L actuator (D1's shoulders and elbows), from its datasheet. A
+   *    different motor from the X4-36; only the values the datasheet gives.
+  */
+  class X4_36L {
+    public:
+      static constexpr float reducer_ratio {36};
+      static constexpr float rated_speed {83}; // in rpm
+      static constexpr float rated_torque {10.5}; // in Nm
+      static constexpr float max_torque {30}; // in Nm
+      static constexpr float rotor_inertia {232.1}; // in gcm2
+  };
+
   ///< X6-series actuators
 
   /**\class X6V2

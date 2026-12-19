@@ -92,6 +92,7 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME AND BUILD_TESTING)
     test/mock/actuator_mock.cpp
     test/mock/actuator_actuator_mock_test.cpp
     test/actuator_test.cpp
+    test/actuator_constants_test.cpp
     test/run_tests.cpp
   )
   target_compile_definitions(run_tests PUBLIC NDEBUG)
